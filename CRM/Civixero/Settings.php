@@ -89,7 +89,7 @@ class CRM_Civixero_Settings {
           'xero_client_id' => $connector['field1'],
           'xero_client_secret' => $connector['field2'],
           'xero_tenant_id' => $connector['field3'],
-          'xero_access_token' => unserialize($connector['field4']),
+          'xero_access_token' => unserialize($connector['field4'], ['allowed_classes' => FALSE]),
         ];
       }
 

@@ -26,7 +26,7 @@
             'accounts_needs_update' : 1,
           }).done(function(result) {
             if (result.hasOwnProperty('error_message')) {
-              CRM.$('#xero-sync').replaceWith(result.error_message);
+              CRM.$('#xero-sync').replaceWith(CRM.$('<span>').text(result.error_message));
             }
             else {
               CRM.$('#xero-sync').replaceWith('{/literal}{ts}Contact is queued for sync with Xero{/ts}{literal}');
@@ -49,7 +49,7 @@
             'connector_id' : $link.data('connector-id'),
           }).done(function(result) {
             if (result.hasOwnProperty('error_message')) {
-              $link.replaceWith(result.error_message);
+              $link.replaceWith(CRM.$('<span>').text(result.error_message));
             }
             else {
               $link.closest('.crm-content').text('{/literal}{ts}Contact is synced with Xero{/ts}{literal}');
