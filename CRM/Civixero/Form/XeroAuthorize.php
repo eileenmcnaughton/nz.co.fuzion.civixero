@@ -114,6 +114,8 @@ class CRM_Civixero_Form_XeroAuthorize extends CRM_Core_Form {
       if ($state !== $this->getOauth2State()) {
         throw new CRM_Core_Exception('Invalid state.');
       }
+      // State is single-use.
+      $this->setOauth2State(NULL);
 
       // Try to get an access token using the authorization code grant.
       $token = $this->provider->getAccessToken('authorization_code', [
@@ -141,7 +143,11 @@ class CRM_Civixero_Form_XeroAuthorize extends CRM_Core_Form {
       }
       if (!$success) {
         CRM_Core_Session::setStatus(E::ts('Xero Authorization Not Successful, try again.'));
-        \Civi::log()->error('XeroAuthorization Error: ' . json_encode($token->jsonSerialize()));
+        \Civi::log()->error('XeroAuthorization Error: {detail}', ['detail' => json_encode([
+          'has_access_token' => !empty($access_token),
+          'has_refresh_token' => !empty($refresh_token),
+          'has_tenant_id' => !empty($tenant_id),
+        ])]);
       }
     }
   }

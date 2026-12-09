@@ -10,6 +10,6 @@
     <path>civicrm/admin/setting/xero</path>
     <page_callback>CRM_Admin_Form_Generic</page_callback>
     <title>Xero Settings</title>
-    <access_arguments>access CiviCRM</access_arguments>
+    <access_arguments>administer CiviCRM system</access_arguments>
   </item>
 </menu>

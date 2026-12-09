@@ -193,10 +193,10 @@ function civixero_civicrm_pageRun($page) {
           CRM_Core_Region::instance('page-footer')->add(['template' => 'CRM/Civixero/Page/Inline/ContributionInvoiceLink.tpl']);
           $page->assign('xero_invoice_label', E::ts('Xero'));
           if ($accountInvoice['accounts_status_id'] === (int) CRM_Core_PseudoConstant::getKey('CRM_Accountsync_BAO_AccountInvoice', 'accounts_status_id', 'unknown')) {
-            $link = $accountInvoice['accounts_status_id:label'];
+            $link = htmlspecialchars($accountInvoice['accounts_status_id:label'] ?? '');
           }
           else {
-            $link = "<a href=\"https://go.xero.com/AccountsReceivable/View.aspx?InvoiceID={$accountInvoice['accounts_invoice_id']}\">{$accountInvoice['accounts_status_id:label']}</a>";
+            $link = '<a href="https://go.xero.com/AccountsReceivable/View.aspx?InvoiceID=' . urlencode($accountInvoice['accounts_invoice_id'] ?? '') . '">' . htmlspecialchars($accountInvoice['accounts_status_id:label'] ?? '') . '</a>';
           }
           $page->assign('xero_invoice_status', $link);
         }
@@ -245,7 +245,7 @@ function civixero_civicrm_searchColumns(string $objectName, array &$headers, ?ar
           'contribution_id' => $value['contribution_id'],
           'return' => 'accounts_invoice_id',
         ]);
-        $value['contribution_status'] .= "<a href='https://go.xero.com/AccountsReceivable/View.aspx?InvoiceID=" . $invoiceID . "'> <p>Xero</p></a>";
+        $value['contribution_status'] .= "<a href='https://go.xero.com/AccountsReceivable/View.aspx?InvoiceID=" . urlencode((string) $invoiceID) . "'> <p>Xero</p></a>";
       }
       catch (Exception $e) {
         continue;
@@ -367,8 +367,9 @@ function civixero_civicrm_contactSummaryBlocks(&$blocks) {
  * Contactpush is otherwise governed by core's generic 'administer CiviCRM'
  * default (CRM_Core_Permission::getEntityActionPermissions()); the manual
  * "Push Now" button on the contact summary page calls this API with
- * check_permissions set, so declare the (lesser) permission that's
- * actually required for that on-demand, single-contact push.
+ * check_permissions set, so declare the permission that's actually
+ * required for that on-demand, single-contact push. This matches the
+ * permission used to decide whether the button is shown.
  */
 function civixero_civicrm_alterAPIPermissions($entity, $action, &$params, &$permissions) {
   $permissions['civixero']['contactpush'] = ['administer CiviCRM system'];
