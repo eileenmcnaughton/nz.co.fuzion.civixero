@@ -16,8 +16,8 @@
     <author>eileen</author>
     <email>eileen@fuzion.co.nz</email>
   </maintainer>
-  <releaseDate>2026-09-23</releaseDate>
-  <version>3.0.5</version>
+  <releaseDate>2026-12-09</releaseDate>
+  <version>3.0.6</version>
   <develStage>stable</develStage>
   <compatibility>
     <ver>6.16</ver>
@@ -29,6 +29,8 @@
     <ver>8.2</ver>
     <ver>8.3</ver>
     <ver>8.4</ver>
+    <ver>8.5</ver>
+    <ver>8.6</ver>
   </php_compatibility>
   <comments>This module requires nz.co.fuzion.accountsync</comments>
   <classloader>
