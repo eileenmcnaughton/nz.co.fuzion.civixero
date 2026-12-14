@@ -846,14 +846,24 @@ class CRM_Civixero_Invoice extends CRM_Civixero_Base {
     if (empty($lineItem['TrackingCategory'])) {
       return;
     }
-    static $trackingOptions = [];
-    if (empty($trackingOptions)) {
-      $trackingOptions = civicrm_api3('civixero', 'trackingcategorypull', []);
-      $trackingOptions = $trackingOptions['values'];
+    // Per connector: map of category name => list of active option names.
+    static $optionsByConnector = [];
+    $connectorID = (int) $this->connector_id;
+    if (!isset($optionsByConnector[$connectorID])) {
+      $optionsByConnector[$connectorID] = [];
+      // pull() returns categories keyed by TrackingCategoryID (plus a 'count' key).
+      $categories = (new CRM_Civixero_TrackingCategory(['connector_id' => $connectorID]))->pull();
+      foreach ($categories as $category) {
+        if (!is_array($category) || !isset($category['name'])) {
+          continue;
+        }
+        $optionsByConnector[$connectorID][$category['name']] = array_column($category['options'] ?? [], 'name');
+      }
     }
+    $trackingOptions = $optionsByConnector[$connectorID];
     foreach ($lineItem['TrackingCategory'] as $tracking) {
       if (!array_key_exists($tracking['Name'], $trackingOptions)
-        || !in_array($tracking['Option'], $trackingOptions[$tracking['Name']])) {
+        || !in_array($tracking['Option'], $trackingOptions[$tracking['Name']], TRUE)) {
         throw new CRM_Core_Exception(ts('Tracking Category Does Not Exist ') . $tracking['Name'] . ' ' . $tracking['Option'], 'invalid_tracking', $tracking);
       }
     }
